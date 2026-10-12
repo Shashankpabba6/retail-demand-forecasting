@@ -1,0 +1,21 @@
+x-app: &app
+  build: .
+  image: demand-forecasting:latest
+  volumes:
+    - ./data:/app/data
+    - ./reports:/app/reports
+
+services:
+  backtest:
+    <<: *app
+    command: ["python", "-m", "forecast.backtest"]
+
+  predict:
+    <<: *app
+    command: ["python", "-m", "forecast.predict"]
+    profiles: ["tools"]
+
+  tests:
+    <<: *app
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+    profiles: ["tools"]
